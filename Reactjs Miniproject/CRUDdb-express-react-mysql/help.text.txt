@@ -1,0 +1,45 @@
+Step 1:-Create folder with name CRUDdb-express-react-mysql.
+
+Step 2:-Create react js project inside this folder using following command
+	$ cd  CRUDdb-express-react-mysql
+	$ npx create-react-app frontend
+
+Step 3:-Add a folder with name backend inside the main folder(CRUDdb-express-react-mysql).
+
+Step 4:-Go inside backend folder:-
+	$cd backend
+	backend:$ npm init -y(it creates package.JSON file)
+	backend:$ npm install express mysql cors nodemon
+
+Step 5:- Add or update following code in package.JSON file
+	"start":"nodemon server.js"
+	"type":"module"
+
+Step 6:- Write following code in server.js and run it at follows.
+	 Server.js
+	 import express from 'express'
+	 import mysql from 'mysql'
+	 import cors from 'cors'
+
+ 	 const app=express()
+	 app.use(cors())
+	 app.listen(8081,()=>
+	 {
+    	   console.log("Server is Listening")
+	 })
+	 backend:$ npm start
+
+Step 7:-Go to frontend folder and install following packages
+	frontend:$ npm install axios bootstrap react-router-dom
+
+Step 8:-Run server as follows
+	frontend:$ npm start
+
+Step 9:- Open mysql form
+	 $sudo mysql -u root -p
+	 mysql<>show databases;
+	 create databases studDb;
+	 use studDb;
+	 mysql show tables;
+	 desc student;
+ 	 select * from student;

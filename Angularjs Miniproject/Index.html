@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>MiniProject in AngularJS</title>
+    <link rel="stylesheet"
+          href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+</head>
+<body>
+<div class="container" style="width: 500px;">
+
+    <br><br>
+
+    <h3 class="text-center">Main Dashboard</h3>
+
+    <div ng-app="myApp" ng-controller="myCtrl">
+        <label>First Name</label>
+        <input type="text"
+               name="first_name"
+               ng-model="fname"
+               class="form-control">
+        <br>
+
+        <label>Last Name</label>
+        <input type="text"
+               name="last_name"
+               ng-model="lname"
+               class="form-control">
+
+        <br>
+
+        <input type="hidden" ng-model="id">
+        <button type="button"
+                class="btn btn-info"
+                ng-click="insertData()">
+            {{btnName}}
+        </button>
+
+        <button type="button"
+                class="btn btn-info"
+                ng-click="displayData()">
+            Display
+        </button>
+
+        <button type="button"
+                class="btn btn-info"
+                ng-click="searchData()">
+            Search
+        </button>
+
+        <button type="button"
+                class="btn btn-info"
+                ng-click="sortData()">
+            Sort
+        </button>
+
+        <button type="button"
+                class="btn btn-info"
+                ng-click="reset()">
+            Reset
+        </button>
+
+        <br><br>
+
+        <!-- Data Table -->
+        <table class="table table-bordered">
+
+            <thead>
+                <tr>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr ng-repeat="x in names">
+
+                    <td>{{x.first_name}}</td>
+
+                    <td>{{x.last_name}}</td>
+
+                    <td>
+                        <button type="button"
+                                ng-click="updateData(
+                                    x.id,
+                                    x.first_name,
+                                    x.last_name
+                                )"
+                                class="btn btn-info btn-xs">
+                            Edit
+                        </button>
+
+                        <button type="button"
+                                ng-click="deleteData(x.id)"
+                                class="btn btn-danger btn-xs">
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+                <tr ng-if="names.length == 0">
+                    <td colspan="3" class="text-center">
+                        No records found
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+
+<script>
+
+    var app = angular.module("myApp", []);
+
+    app.controller("myCtrl", function ($scope, $http) {
+
+        // Default values
+        $scope.btnName = "Add";
+        $scope.names = [];
+        $scope.id = 0;
+        $scope.fname = "";
+        $scope.lname = "";
+
+
+        // =========================
+        // INSERT / UPDATE
+        // =========================
+        $scope.insertData = function () {
+
+            if (!$scope.fname || $scope.fname.trim() === "") {
+
+                alert("Please Enter First Name");
+                return;
+            }
+
+            if (!$scope.lname || $scope.lname.trim() === "") {
+
+                alert("Please Enter Last Name");
+                return;
+            }
+
+
+            $http({
+                method: "POST",
+                url: "Insert.php",
+                data: {
+                    firstname: $scope.fname,
+                    lastname: $scope.lname,
+                    btnName: $scope.btnName,
+                    id: $scope.id
+                }
+            })
+            .then(function (response) {
+
+                alert(response.data);
+
+                $scope.reset();
+
+                $scope.displayData();
+
+            })
+            .catch(function (error) {
+
+                console.error(error);
+
+                alert("Error while saving data.");
+
+            });
+
+        };
+
+
+        // =========================
+        // DISPLAY
+        // =========================
+        $scope.displayData = function () {
+
+            $http({
+                method: "GET",
+                url: "Display.php"
+            })
+            .then(function (response) {
+
+                if (response.data.records) {
+
+                    $scope.names = response.data.records;
+
+                } else {
+
+                    $scope.names = [];
+
+                }
+
+            })
+            .catch(function (error) {
+
+                console.error(error);
+
+                alert("Error while displaying data.");
+
+            });
+
+        };
+
+
+        // =========================
+        // SORT
+        // =========================
+        $scope.sortData = function () {
+
+            $http({
+                method: "GET",
+                url: "Sort.php"
+            })
+            .then(function (response) {
+
+                if (response.data.records) {
+
+                    $scope.names = response.data.records;
+
+                } else {
+
+                    $scope.names = [];
+
+                }
+
+            })
+            .catch(function (error) {
+
+                console.error(error);
+
+                alert("Error while sorting data.");
+
+            });
+
+        };
+
+
+        // =========================
+        // SEARCH
+        // =========================
+        $scope.searchData = function () {
+
+            $http({
+                method: "POST",
+                url: "Search.php",
+                data: {
+                    firstname: $scope.fname,
+                    lastname: $scope.lname
+                }
+            })
+            .then(function (response) {
+
+                if (response.data.records) {
+
+                    $scope.names = response.data.records;
+
+                } else {
+
+                    $scope.names = [];
+
+                }
+
+            })
+            .catch(function (error) {
+
+                console.error(error);
+
+                alert("Error while searching data.");
+
+            });
+
+        };
+
+
+        // =========================
+        // EDIT
+        // =========================
+        $scope.updateData = function (id, firstname, lastname) {
+
+            $scope.id = id;
+
+            $scope.fname = firstname;
+
+            $scope.lname = lastname;
+
+            $scope.btnName = "Update";
+
+        };
+
+
+        // =========================
+        // RESET
+        // =========================
+        $scope.reset = function () {
+
+            $scope.id = 0;
+
+            $scope.fname = "";
+
+            $scope.lname = "";
+
+            $scope.btnName = "Add";
+
+        };
+
+
+        // =========================
+        // DELETE
+        // =========================
+        $scope.deleteData = function (id) {
+
+            if (!confirm("Are you sure you want to delete this record?")) {
+                return;
+            }
+
+
+            $http({
+                method: "POST",
+                url: "Del.php",
+                data: {
+                    id: id
+                }
+            })
+            .then(function (response) {
+
+                alert(response.data);
+
+                $scope.displayData();
+
+            })
+            .catch(function (error) {
+
+                console.error(error);
+
+                alert("Error while deleting data.");
+
+            });
+
+        };
+
+
+        // Load records when controller starts
+        $scope.displayData();
+
+    });
+
+</script>
+
+</body>
+</html>
